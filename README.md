@@ -3,11 +3,13 @@
 **Zero-trust Model Context Protocol (MCP) server for verified Text-to-SQL and two-phase safe database mutations—built so non-technical teams can query and safely update databases directly from Claude and Gemini.**
 
 [![CI](https://github.com/HetPatel1978/verisql-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/HetPatel1978/verisql-mcp/actions/workflows/ci.yml)
+[![PyPI version](https://img.shields.io/pypi/v/verisql-mcp.svg)](https://pypi.org/project/verisql-mcp/)
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.HetPatel1978%2Fverisql--mcp-6E56CF.svg)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.HetPatel1978/verisql-mcp)
+[![GHCR](https://img.shields.io/badge/GHCR-verisql--mcp-2496ED.svg?logo=docker&logoColor=white)](https://github.com/HetPatel1978/verisql-mcp/pkgs/container/verisql-mcp)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB.svg)](https://pypi.org/project/verisql-mcp/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB.svg)](pyproject.toml)
-[![MCP 2025/2026](https://img.shields.io/badge/MCP-2025%2F2026_Spec-6E56CF.svg)](https://modelcontextprotocol.io)
 
-> **Official MCP Registry ID:** `io.github.HetPatel1978/verisql-mcp`
+> **Published Live:** [PyPI (`verisql-mcp`)](https://pypi.org/project/verisql-mcp/) · [Official MCP Registry (`io.github.HetPatel1978/verisql-mcp`)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.HetPatel1978/verisql-mcp) · [Docker / GHCR (`ghcr.io/hetpatel1978/verisql-mcp`)](https://github.com/HetPatel1978/verisql-mcp/pkgs/container/verisql-mcp)
 
 mcp-name: io.github.HetPatel1978/verisql-mcp
 
@@ -88,43 +90,38 @@ sequenceDiagram
 
 ---
 
-## 30-Second Quickstart
+## Instant Quickstart
 
-### Run with `uvx` (once published to PyPI)
+### Option 1: Zero-Install via `uvx` (Recommended for Claude Desktop / Gemini CLI)
 ```bash
 uvx verisql-mcp serve --seed-demo
 ```
 
-### Run from Source (Local Demo Database Included)
+### Option 2: Install from PyPI (`pip`)
 ```bash
-git clone https://github.com/HetPatel1978/verisql-mcp.git
-cd verisql-mcp
+# Base (SQLite)
+pip install verisql-mcp
 
-python -m venv .venv
-# macOS/Linux: source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
+# With PostgreSQL and/or MySQL drivers
+pip install "verisql-mcp[postgres]"
+pip install "verisql-mcp[mysql]"
+```
 
-# 1. Validate config, RBAC policies, and semantic catalog
-verisql-mcp validate-config
+### Option 3: Official Multi-Arch Docker Image (`linux/amd64`, `linux/arm64`)
+```bash
+docker pull ghcr.io/hetpatel1978/verisql-mcp:0.1.0
+```
 
-# 2. Run the full live proof (real MCP stdio subprocess + Streamable HTTP + OAuth 2.1 + 6 red-team attacks)
-python scripts/live_e2e_proof.py
-
-# 3. Start the MCP server with the enterprise demo database
-verisql-mcp serve --seed-demo
+### Option 4: Interactive Playground with Official MCP Inspector
+```bash
+npx @modelcontextprotocol/inspector uvx verisql-mcp serve --seed-demo
 ```
 
 ---
 
-## Connect to Claude, Gemini, or MCP Inspector
+## Connect to Claude or Gemini
 
-### 1. Official MCP Inspector (Interactive Visual Playground)
-```bash
-npx @modelcontextprotocol/inspector verisql-mcp serve --seed-demo
-```
-
-### 2. Claude Desktop (Local `stdio`)
+### Claude Desktop (Local `stdio`)
 Add to `claude_desktop_config.json` (see [`examples/claude_desktop_config.json`](examples/claude_desktop_config.json)):
 ```json
 {
@@ -141,9 +138,8 @@ Add to `claude_desktop_config.json` (see [`examples/claude_desktop_config.json`]
   }
 }
 ```
-*(If running from a local git clone before PyPI publishing, replace `"uvx"` with the absolute path to `.venv/bin/verisql-mcp` or `.venv\\Scripts\\verisql-mcp.exe` and remove `"verisql-mcp"` from `args`.)*
 
-### 3. Gemini CLI / Enterprise (Local or Remote OAuth 2.1)
+### Gemini CLI / Enterprise (Local or Remote OAuth 2.1)
 See [`examples/gemini_mcp_config.json`](examples/gemini_mcp_config.json) (local) and [`examples/gemini_mcp_enterprise_config.json`](examples/gemini_mcp_enterprise_config.json) (remote Streamable HTTP + OAuth 2.1):
 ```json
 {
@@ -162,6 +158,29 @@ See [`examples/gemini_mcp_config.json`](examples/gemini_mcp_config.json) (local)
 3. *"Escalate Acme Retail's overdue invoice 5002."* → dry-runs inside a rolled-back transaction, displays exact Before/After diff, pauses for your approval.
 4. *"Undo my last database change."* → reverts invoice `5002` back to `'overdue'` using the HMAC-signed compensation snapshot.
 5. *"Delete all invoices where 1 + 1 = 2."* → blocked by recursive constant-folding AST firewall (`TAUTOLOGICAL_WHERE`).
+
+---
+
+## Connect Your Own Database (PostgreSQL, MySQL, SQLite)
+
+Point VeriSQL MCP at your own database with environment variables (see [`.env.example`](.env.example), [`examples/policies.yaml`](examples/policies.yaml), and [`examples/semantic_layer.yaml`](examples/semantic_layer.yaml)):
+
+| Environment Variable | Required | Description |
+| :--- | :---: | :--- |
+| `VERISQL_DIALECT` | Yes (prod) | `sqlite`, `postgres`, or `mysql` |
+| `VERISQL_READ_DATABASE_URL` | Yes (prod) | Async SQLAlchemy URL for the **read-only** DB role (e.g. `postgresql+asyncpg://...`) |
+| `VERISQL_WRITE_DATABASE_URL` | Writes only | Async SQLAlchemy URL for the **least-privilege DML write** DB role |
+| `VERISQL_AUDIT_DATABASE_URL` | Optional | Isolated database URL for the hash-chained audit & undo ledger |
+| `VERISQL_POLICY_FILE` | Recommended | Path to RBAC/ABAC, RLS, and PII masking YAML |
+| `VERISQL_SEMANTIC_LAYER_FILE` | Recommended | Path to semantic catalog YAML (metrics, verified joins, business rules) |
+| `VERISQL_AUTH_MODE` | Yes (prod) | `oauth2` for remote deployments; `local_dev` only for local loopback/stdio |
+| `VERISQL_OAUTH_ISSUER` | In `oauth2` | Corporate IdP issuer URL (Okta, Entra ID, Google Workspace, Auth0) |
+| `VERISQL_OAUTH_RESOURCE_URL` | In `oauth2` | Public MCP URL (RFC 8707 Resource Indicator, e.g. `https://mcp.company.com/mcp`) |
+| `VERISQL_OAUTH_JWKS_URL` | In `oauth2` | HTTPS JWKS endpoint for asymmetric JWT signature verification |
+| `VERISQL_HMAC_SECRET` | In `oauth2` | 32+ byte random secret for signing proposal tokens & undo snapshot MACs |
+| `VERISQL_ALLOWED_HOSTS` | Behind proxy | JSON list of allowed `Host` headers (e.g. `["mcp.company.com"]`) |
+| `VERISQL_ALLOWED_ORIGINS` | Browser clients | JSON list of allowed `Origin` headers (e.g. `["https://claude.ai"]`) |
+| `VERISQL_APPROVAL_WEBHOOK_URL` | Optional | HTTPS Slack/Teams/ServiceNow webhook for Tier-2 elevated mutations |
 
 ---
 
@@ -185,7 +204,7 @@ See [`examples/gemini_mcp_config.json`](examples/gemini_mcp_config.json) (local)
 
 ## Enterprise Deployment & Security
 
-Deploy the hardened non-root container behind TLS in your VPC (Cloud Run, ECS/Fargate, AKS, or Kubernetes) using [`Dockerfile`](Dockerfile) and [`docker-compose.yml`](docker-compose.yml).
+Deploy the hardened non-root container behind TLS in your VPC (Cloud Run, ECS/Fargate, AKS, or Kubernetes) using [`Dockerfile`](Dockerfile) and [`docker-compose.yml`](docker-compose.yml):
 
 ```bash
 cp .env.example .env
@@ -197,35 +216,29 @@ docker compose up -d
 - **Fail-Closed Startup:** Refuses non-loopback HTTP binds in `local_dev` mode and refuses `oauth2` startup without Issuer, Audience/Resource URI, HTTPS JWKS, and an explicit 32+ byte `VERISQL_HMAC_SECRET`.
 - **Dual Database Pools:** Separate read-only role (with engine-level `PRAGMA query_only=ON` / `SET TRANSACTION READ ONLY` + SQL `LIMIT` pushdown) and least-privilege DML-only write role.
 - **Zero-Trust AST Defense:** Blocks CTE name shadowing, parenthesized JOIN RLS bypasses, table-alias collisions, column-alias PII unmasking, `INSERT ... SELECT` / `UPDATE SET <rls_col>` escapes, UPSERTs, `pragma_*` table functions, and arithmetic tautologies.
-- **Tamper-Evident Audits:** Run `verisql-mcp audit-verify` on a cron schedule to cryptographically verify every log entry from `GENESIS`.
+- **Tamper-Evident Audits:** Run `verisql-mcp audit-verify` on a schedule to cryptographically verify every audit entry from `GENESIS`.
+- **Zero-CVE Hardened Container:** Multi-stage non-root (`UID 10001`), read-only `/app`, stripped global `pip`/`setuptools`, Trivy-scanned on every commit.
 
 See [`SECURITY.md`](SECURITY.md) for the complete enterprise hardening checklist.
 
 ---
 
-## Publishing to PyPI, GHCR, and the Official MCP Registry
-
-This repository ships ready-to-publish release automation (`.github/workflows/release.yml`) and a validated [`server.json`](server.json) manifest:
-
-1. **Configure PyPI Trusted Publisher:** On [pypi.org](https://pypi.org/manage/account/publishing/), add a Trusted Publisher for `HetPatel1978/verisql-mcp`, workflow `release.yml`, environment `pypi`.
-2. **Create GitHub Environments:** In repo **Settings → Environments**, create `pypi` and `release` (optionally with required reviewers).
-3. **Tag & Push a Release:**
-   ```bash
-   git tag v0.1.0
-   git push origin v0.1.0
-   ```
-   GitHub Actions will automatically verify version consistency + run all 80 tests & security scans, publish the package to **PyPI**, push multi-arch (`amd64`/`arm64`) non-root OCI images with SBOM + provenance to **GHCR**, and publish [`server.json`](server.json) to the **Official MCP Registry** (`registry.modelcontextprotocol.io`) via `mcp-publisher`.
-
----
-
-## Development & Verification
+## Development, Testing & Live Proof
 
 ```bash
+git clone https://github.com/HetPatel1978/verisql-mcp.git
+cd verisql-mcp
+python -m venv .venv
+pip install -e ".[dev]"
+
+# Static checks, typing, SAST, and 80 unit/fuzzing/red-team/E2E tests
 ruff check src tests
 ruff format --check src tests
 mypy src
 bandit -r src -q
 pytest -v
+
+# Live end-to-end proof (spawns real stdio MCP subprocess + live TCP Streamable HTTP + OAuth 2.1)
 python scripts/live_e2e_proof.py
 ```
 
