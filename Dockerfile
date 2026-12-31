@@ -24,7 +24,7 @@ LABEL org.opencontainers.image.title="VeriSQL MCP" \
       org.opencontainers.image.description="Zero-trust Text-to-SQL and two-phase safe database mutation MCP server" \
       org.opencontainers.image.source="https://github.com/HetPatel1978/verisql-mcp" \
       org.opencontainers.image.licenses="Apache-2.0" \
-      io.modelcontextprotocol.server.name="io.github.hetpatel1978/verisql-mcp"
+      io.modelcontextprotocol.server.name="io.github.HetPatel1978/verisql-mcp"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

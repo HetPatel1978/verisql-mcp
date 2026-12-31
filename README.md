@@ -7,9 +7,9 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB.svg)](pyproject.toml)
 [![MCP 2025/2026](https://img.shields.io/badge/MCP-2025%2F2026_Spec-6E56CF.svg)](https://modelcontextprotocol.io)
 
-> **Official MCP Registry ID:** `io.github.hetpatel1978/verisql-mcp`
+> **Official MCP Registry ID:** `io.github.HetPatel1978/verisql-mcp`
 
-mcp-name: io.github.hetpatel1978/verisql-mcp
+mcp-name: io.github.HetPatel1978/verisql-mcp
 
 ---
 

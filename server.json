@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.hetpatel1978/verisql-mcp",
+  "name": "io.github.HetPatel1978/verisql-mcp",
   "title": "VeriSQL MCP — Zero-Trust Enterprise Database Gateway",
   "description": "Zero-trust Text-to-SQL & safe DB mutation MCP server with AST firewall, RLS, diffs, and OAuth 2.1.",
   "repository": {
