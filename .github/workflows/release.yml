@@ -109,7 +109,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download pinned mcp-publisher, validate, and publish to Official MCP Registry
         env:
-          MCP_PUBLISHER_VERSION: "v1.4.0"
+          MCP_PUBLISHER_VERSION: "v1.8.63"
         run: |
           curl -fsSL -o mcp-publisher.tar.gz \
             "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz"
