@@ -36,7 +36,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     VERISQL_AUTH_MODE="oauth2" \
     VERISQL_AUDIT_DATABASE_URL="sqlite+aiosqlite:////data/verisql_audit.db"
 
-RUN groupadd --gid 10001 verisql \
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /usr/local/lib/python3.13/site-packages/pip* \
+              /usr/local/lib/python3.13/site-packages/setuptools* \
+              /usr/local/lib/python3.13/site-packages/wheel* \
+              /usr/local/bin/pip* \
+    && groupadd --gid 10001 verisql \
     && useradd --uid 10001 --gid verisql --shell /usr/sbin/nologin --no-create-home verisql
 
 WORKDIR /app
