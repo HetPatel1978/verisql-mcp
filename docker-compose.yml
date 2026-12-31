@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      POSTGRES_DB: enterprise
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d enterprise"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  verisql-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      VERISQL_DIALECT: postgres
+      VERISQL_READ_DATABASE_URL: ${VERISQL_READ_DATABASE_URL:?Set read-only DB URL with sslmode}
+      VERISQL_WRITE_DATABASE_URL: ${VERISQL_WRITE_DATABASE_URL:?Set least-privilege write DB URL}
+      VERISQL_AUDIT_DATABASE_URL: sqlite+aiosqlite:////data/verisql_audit.db
+      VERISQL_HMAC_SECRET: ${VERISQL_HMAC_SECRET:?Set 32+ byte random HMAC secret}
+      VERISQL_POLICY_FILE: /etc/verisql/policies.yaml
+      VERISQL_SEMANTIC_LAYER_FILE: /etc/verisql/semantic_layer.yaml
+      VERISQL_AUTH_MODE: oauth2
+      VERISQL_OAUTH_ISSUER: ${VERISQL_OAUTH_ISSUER:?Set OAuth 2.1 issuer URL}
+      VERISQL_OAUTH_RESOURCE_URL: ${VERISQL_OAUTH_RESOURCE_URL:-https://mcp.yourcompany.com/mcp}
+      VERISQL_OAUTH_JWKS_URL: ${VERISQL_OAUTH_JWKS_URL:?Set HTTPS IdP JWKS URL}
+      VERISQL_ALLOWED_HOSTS: ${VERISQL_ALLOWED_HOSTS:-'["mcp.yourcompany.com","127.0.0.1:8000","localhost:8000"]'}
+      VERISQL_ALLOWED_ORIGINS: ${VERISQL_ALLOWED_ORIGINS:-'["https://claude.ai","https://gemini.google.com"]'}
+    volumes:
+      - auditdata:/data
+      - ./examples/policies.yaml:/etc/verisql/policies.yaml:ro
+      - ./examples/semantic_layer.yaml:/etc/verisql/semantic_layer.yaml:ro
+
+volumes:
+  pgdata:
+  auditdata:

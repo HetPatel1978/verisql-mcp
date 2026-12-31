@@ -1,0 +1,131 @@
+# Example Declarative Semantic Layer for VeriSQL MCP
+version: "1.0"
+organization: "Acme Enterprise"
+
+tables:
+  departments:
+    description: "Organizational business units and regional cost centers."
+    synonyms: [teams, business units, divisions]
+    owner_team: "Finance"
+    columns:
+      department_id:
+        description: "Canonical department identifier"
+        allowed_values: [sales, finance, support]
+
+  customers:
+    description: "B2B customer accounts managed by enterprise teams."
+    synonyms: [clients, accounts, buyers, companies]
+    owner_team: "Sales Ops"
+    business_rules:
+      - "Active customers have status = 'active'."
+      - "Churned customers have status = 'churned'."
+    columns:
+      segment:
+        description: "Account market segment"
+        synonyms: [tier, size]
+        allowed_values: [enterprise, mid_market, smb]
+      status:
+        description: "Account lifecycle status"
+        allowed_values: [active, churned]
+      email:
+        description: "Primary customer contact email"
+        pii: true
+
+  orders:
+    description: "Customer purchase orders and booked contract value."
+    synonyms: [bookings, purchases, deals, sales orders]
+    owner_team: "Sales Ops"
+    business_rules:
+      - "Recognized revenue only counts orders with status = 'completed'."
+      - "Exclude cancelled orders from revenue metrics."
+    columns:
+      status:
+        description: "Order fulfillment state"
+        allowed_values: [completed, pending, cancelled]
+      total_amount:
+        description: "Order total in USD"
+        synonyms: [revenue, amount, value, bookings]
+
+  invoices:
+    description: "Billing invoices tied to orders and customers."
+    synonyms: [bills, receivables, ar, payments]
+    owner_team: "Finance"
+    business_rules:
+      - "Overdue receivables have status = 'overdue'."
+      - "Escalated invoices have status = 'escalated'."
+    columns:
+      status:
+        description: "Invoice payment state"
+        allowed_values: [paid, open, overdue, escalated]
+      amount_due:
+        description: "Invoice balance in USD"
+        synonyms: [balance, receivable, unpaid amount]
+
+  employees:
+    description: "Internal employee directory (salary and SSN restricted by RBAC)."
+    synonyms: [staff, personnel, workers, team members]
+    owner_team: "People Ops"
+    columns:
+      ssn:
+        description: "Social Security Number"
+        pii: true
+      salary:
+        description: "Annual base compensation"
+        pii: true
+      email:
+        description: "Corporate email address"
+        pii: true
+
+verified_joins:
+  - left_table: orders
+    right_table: customers
+    on_clause: "orders.customer_id = customers.customer_id"
+    join_type: INNER
+    description: "Links each order to its purchasing customer account."
+  - left_table: invoices
+    right_table: orders
+    on_clause: "invoices.order_id = orders.order_id"
+    join_type: INNER
+    description: "Links each invoice to its originating order."
+  - left_table: invoices
+    right_table: customers
+    on_clause: "invoices.customer_id = customers.customer_id"
+    join_type: INNER
+    description: "Links each invoice directly to the billed customer."
+  - left_table: customers
+    right_table: departments
+    on_clause: "customers.department = departments.department_id"
+    join_type: INNER
+    description: "Links customer accounts to owning department."
+
+metrics:
+  - name: recognized_revenue
+    display_name: "Recognized Revenue"
+    description: "Total USD value of completed customer orders (excludes pending and cancelled)."
+    synonyms: [revenue, sales, completed revenue, booked revenue]
+    sql_expression: "SUM(orders.total_amount)"
+    base_tables: [orders]
+    default_filters: ["orders.status = 'completed'"]
+    grain: order
+
+  - name: overdue_receivables
+    display_name: "Overdue Receivables (AR)"
+    description: "Total unpaid USD balance across overdue invoices."
+    synonyms: [overdue balance, unpaid invoices, past due, ar]
+    sql_expression: "SUM(invoices.amount_due)"
+    base_tables: [invoices]
+    default_filters: ["invoices.status = 'overdue'"]
+    grain: invoice
+
+  - name: active_customer_count
+    display_name: "Active Customer Count"
+    description: "Distinct count of customer accounts currently in active status."
+    synonyms: [active clients, active accounts, customer count]
+    sql_expression: "COUNT(DISTINCT customers.customer_id)"
+    base_tables: [customers]
+    default_filters: ["customers.status = 'active'"]
+    grain: customer
+
+glossary_notes:
+  - "All monetary values are denominated in USD unless the currency column indicates otherwise."
+  - "Department Row-Level Security is automatically injected by VeriSQL based on the user's OAuth identity."

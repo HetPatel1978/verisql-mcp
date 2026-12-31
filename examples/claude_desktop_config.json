@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "verisql-local": {
+      "command": "uvx",
+      "args": ["verisql-mcp", "serve", "--seed-demo"],
+      "env": {
+        "VERISQL_AUTH_MODE": "local_dev",
+        "VERISQL_LOCAL_DEV_DEPARTMENT": "sales",
+        "VERISQL_LOCAL_DEV_ROLES": "[\"analyst_writer\"]"
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "verisql-enterprise": {
+      "httpUrl": "https://mcp.yourcompany.com/mcp",
+      "oauth": {
+        "enabled": true
+      }
+    }
+  }
+}

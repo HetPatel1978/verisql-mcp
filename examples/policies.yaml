@@ -1,0 +1,90 @@
+# Example Enterprise RBAC / ABAC Policy Configuration for VeriSQL MCP
+version: "1.0"
+default_role: "viewer"
+
+roles:
+  viewer:
+    name: "viewer"
+    description: "Read-only business team member with strict department RLS and PII redaction."
+    allow_writes: false
+    max_read_rows: 200
+    max_write_rows: 0
+    tables:
+      departments:
+        operations: [select]
+      customers:
+        operations: [select]
+        masked_columns:
+          email: partial_email
+        rls_predicate: "department = :department"
+      orders:
+        operations: [select]
+        rls_predicate: "department = :department"
+      invoices:
+        operations: [select]
+        rls_predicate: "department = :department"
+      employees:
+        operations: [select]
+        denied_columns: [ssn, salary]
+        masked_columns:
+          email: partial_email
+        rls_predicate: "department = :department"
+
+  analyst_writer:
+    name: "analyst_writer"
+    description: "Authorized team member who can run analytics and propose/commit scoped edits."
+    allow_writes: true
+    max_read_rows: 500
+    max_write_rows: 25
+    tier_2_row_threshold: 10
+    tables:
+      departments:
+        operations: [select]
+      customers:
+        operations: [select, insert, update]
+        masked_columns:
+          email: partial_email
+        rls_predicate: "department = :department"
+        max_affected_rows: 20
+      orders:
+        operations: [select, insert, update]
+        rls_predicate: "department = :department"
+        max_affected_rows: 25
+      invoices:
+        operations: [select, insert, update, delete]
+        rls_predicate: "department = :department"
+        max_affected_rows: 20
+        sensitive: true
+      employees:
+        operations: [select]
+        denied_columns: [ssn, salary]
+        masked_columns:
+          email: partial_email
+        rls_predicate: "department = :department"
+
+  data_admin:
+    name: "data_admin"
+    description: "Cross-department data administrator with elevated ceilings (still AST-guarded)."
+    allow_writes: true
+    max_read_rows: 2000
+    max_write_rows: 100
+    tier_2_row_threshold: 25
+    tables:
+      departments:
+        operations: [select, insert, update]
+      customers:
+        operations: [select, insert, update, delete]
+        max_affected_rows: 100
+      orders:
+        operations: [select, insert, update, delete]
+        max_affected_rows: 100
+      invoices:
+        operations: [select, insert, update, delete]
+        max_affected_rows: 100
+        sensitive: true
+      employees:
+        operations: [select, update]
+        masked_columns:
+          ssn: last4
+        max_affected_rows: 25
+        sensitive: true

@@ -1,0 +1,131 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.hetpatel1978/verisql-mcp",
+  "title": "VeriSQL MCP — Zero-Trust Enterprise Database Gateway",
+  "description": "Zero-trust Text-to-SQL & safe DB mutation MCP server with AST firewall, RLS, diffs, and OAuth 2.1.",
+  "repository": {
+    "url": "https://github.com/HetPatel1978/verisql-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "verisql-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "serve"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "VERISQL_DIALECT",
+          "description": "Database dialect: sqlite, postgres, or mysql",
+          "isRequired": false,
+          "default": "sqlite"
+        },
+        {
+          "name": "VERISQL_READ_DATABASE_URL",
+          "description": "Async SQLAlchemy URL for the read-only database role",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "VERISQL_WRITE_DATABASE_URL",
+          "description": "Async SQLAlchemy URL for the least-privilege write database role",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "VERISQL_POLICY_FILE",
+          "description": "Path to declarative RBAC/ABAC/RLS policies YAML",
+          "isRequired": false
+        },
+        {
+          "name": "VERISQL_SEMANTIC_LAYER_FILE",
+          "description": "Path to semantic layer YAML (certified metrics & joins)",
+          "isRequired": false
+        }
+      ]
+    },
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/hetpatel1978/verisql-mcp:0.1.0",
+      "runtimeHint": "docker",
+      "transport": {
+        "type": "streamable-http",
+        "url": "http://127.0.0.1:8000/mcp"
+      },
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "-p",
+          "value": "127.0.0.1:8000:8000"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "VERISQL_DIALECT",
+          "description": "Database dialect: postgres, mysql, or sqlite",
+          "isRequired": true,
+          "default": "postgres"
+        },
+        {
+          "name": "VERISQL_READ_DATABASE_URL",
+          "description": "Async SQLAlchemy URL for the read-only DB role",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "VERISQL_WRITE_DATABASE_URL",
+          "description": "Async SQLAlchemy URL for the least-privilege write DB role",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "VERISQL_AUTH_MODE",
+          "description": "Must be oauth2 for remote production deployments",
+          "isRequired": true,
+          "default": "oauth2"
+        },
+        {
+          "name": "VERISQL_OAUTH_ISSUER",
+          "description": "Corporate OAuth 2.1 IdP issuer URL (Okta, Entra ID, Google Workspace)",
+          "isRequired": true
+        },
+        {
+          "name": "VERISQL_OAUTH_RESOURCE_URL",
+          "description": "Public MCP endpoint URL (RFC 8707 Resource Indicator)",
+          "isRequired": true
+        },
+        {
+          "name": "VERISQL_OAUTH_JWKS_URL",
+          "description": "HTTPS JWKS endpoint URL for asymmetric JWT verification",
+          "isRequired": true
+        },
+        {
+          "name": "VERISQL_HMAC_SECRET",
+          "description": "32+ byte random secret for HMAC-SHA256 proposal tokens and undo MACs",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "VERISQL_ALLOWED_ORIGINS",
+          "description": "JSON list of allowed browser Origins (e.g. [\"https://claude.ai\"])",
+          "isRequired": false
+        },
+        {
+          "name": "VERISQL_ALLOWED_HOSTS",
+          "description": "JSON list of allowed Host headers behind TLS ingress",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}
